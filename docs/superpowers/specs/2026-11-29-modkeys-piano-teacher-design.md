@@ -37,15 +37,23 @@ The owner asked for:
    then moves on. Gentle hints if he is stuck; a small celebration at the end.
 5. **Your turn — on the screen.** The same wait mode, played on the
    on-screen keyboard (for away from the piano, or when the mic can't be used).
-6. **Slower.** A tempo control for Watch.
-7. **Something to come back for.** Stars per tune and new tunes that unlock as
-   he plays, saved on the device.
+6. **Slower.** A tempo control for Watch and In time.
+7. **In time (rhythm scoring).** He plays along with a moving beat instead of
+   the app waiting; each note is scored for pitch *and* timing (on time,
+   early, late).
+8. **Two hands.** Tunes can have a left-hand part on a bass staff. He can
+   practise right hand alone, left hand alone, or both together (see
+   "Two hands" below for how the microphone copes).
+9. **Something to come back for.** 1–5 stars per tune and new tunes that
+   unlock as he plays, saved on the device.
 
 ## Non-goals (first version)
 
-- Hearing chords or both hands at once through the microphone. Tunes are one
-  line, right hand (left-hand tunes later, still one note at a time).
-- Scoring rhythm ("In time" mode) — planned for the second version.
+- Hearing *any* chord through the microphone. Hands-together listening only
+  checks for the notes the music says should sound; it never works out
+  unknown notes from scratch.
+- Big chords: hands-together tunes stay at two or three notes sounding at
+  once (a melody plus a simple left-hand note or interval).
 - A MIDI keyboard. Not needed for an acoustic piano, and Safari on iPad does not
   support Web MIDI anyway.
 - Accounts, several students, teacher dashboards, school use.
@@ -109,9 +117,9 @@ inventing one.
 ```
 Home — the music stand                Song — Watch / Your turn
 ┌─────────────────────────────┐       ┌─────────────────────────────┐
-│ mõdKeys                     │       │ ← Ode to Joy        ★★☆    │
+│ mõdKeys                     │       │ ← Ode to Joy      ★★★★☆    │
 │                             │       │ 𝄞 4/4 ♩ ♩ ♩ [♩] ♩ ♩ ♩ ♩ │   ← current note glows
-│  [Ode to Joy ★★★] [Can-can] │       │ ▶ Watch  🎹 Your turn 🐢   │
+│  [Ode to Joy ★★★] [Can-can] │       │ ▶ Watch 🎹 Your turn ⏱ In time│
 │  [Für Elise ★]   [ 🔒 ]     │       │                             │
 │                             │       │ ▌▐█▌▐█▌▌▐█▌▐█▌▐█▌▌▐█▌▐   │   ← keys light up
 │  Free play ▸                │       │ ▌▐█▌▐█▌▌▐█▌▐█▌▐█▌▌▐█▌▐   │
@@ -125,7 +133,9 @@ Home — the music stand                Song — Watch / Your turn
   on/off.
 - **Song:** staff on top (one line of a few bars at a time, paging forward as
   the tune moves), keyboard below, and three controls: Watch, Your turn, Slower.
-  In Your turn, a small switch picks **piano** (mic) or **screen**.
+  In Your turn and In time, a small switch picks **piano** (mic) or
+  **screen**, and for two-hand tunes a hand picker: right, left, both.
+  Two-hand tunes show a grand staff.
 
 ### Listening (the risky part)
 
@@ -146,8 +156,34 @@ Home — the music stand                Song — Watch / Your turn
 - The mic is off during Watch and any app playback.
 
 **Prove this first.** Before any screens, a throwaway test page on the
-owner's iPad and piano: it shows the note it hears and counts attacks. If
-single notes aren't heard reliably, the design changes before more is built.
+owner's iPad and piano: it shows the note it hears and counts attacks, shows
+the timing of each attack against a steady beat, and tries the two-hand check
+below on a few left-hand + right-hand pairs. If single notes aren't heard
+reliably, the design changes before more is built; if only the two-hand check
+fails, the fallback below applies.
+
+### Two hands
+
+- Songs can carry a second line, the left hand, drawn on a bass staff under
+  the treble (a grand staff, joined with a brace).
+- **Hands separately:** each hand alone is one note at a time, so the normal
+  detector handles it. This is where two-hand tunes start.
+- **Hands together:** the app knows which notes *should* sound at each moment,
+  so instead of transcribing what it hears it checks the expected notes: on
+  each attack it looks in the sound's frequency spectrum (FFT, about 4096
+  samples) for each expected pitch's fundamental and first harmonics, and
+  counts the moment right when all are present and no strong wrong note is.
+  This is far lighter and more reliable than general chord transcription, and
+  fits the iPad Air 2.
+- **Known weak spot:** a left-hand note exactly an octave (or two) below a
+  right-hand note hides inside it, since the upper note is one of the lower
+  note's harmonics. Two-hand tunes are arranged to avoid exact octave
+  doublings where possible, and in that case only the bass note's presence is
+  checked.
+- **Fallback if the mic test shows hands-together isn't reliable:** hands
+  together is played on the screen, or the app plays the left hand while he
+  plays the right on the piano — with headphones on the iPad, so the mic does
+  not hear the app (the app also ignores pitches it is playing itself).
 
 ### Playback and sound
 
@@ -162,20 +198,48 @@ single notes aren't heard reliably, the design changes before more is built.
 - **Right note:** it turns a "played" colour, and its key flashes.
 - **Wrong note:** a soft wobble on the staff note, no sound effect. After two
   misses on the same note, its key lights up as a hint.
-- **End of the tune:** a short celebration and 1–3 stars from the number of
-  misses (Claude's call: 3 stars ≤ 1 miss, 2 stars ≤ 4 misses, else 1).
+- **End of the tune:** a short celebration and 1–5 stars (the owner's rule),
+  checked in this order:
+  - **5 stars:** perfect, no misses
+  - **4 stars:** 1 miss
+  - **3 stars:** up to 4 misses
+  - **2 stars:** at least half the notes right
+  - **1 star:** otherwise (finishing always earns a star)
+
+  In wait mode a *miss* is a wrong note played, and a note is *right* when it
+  was played correctly first time. In In-time mode a miss is a wrong note, a
+  skipped note, or a note outside the timing window.
+
+### In time (rhythm scoring)
+
+- A short visual count-in, then a beat line moves across the staff at the
+  chosen tempo; the app doesn't wait.
+- **No click track by default:** the app must not make sound while it is
+  listening (see Constraints). The beat is shown, not heard. If the mic test
+  shows a short quiet click doesn't confuse the detector, it can become an
+  option.
+- Each detected attack is matched to the nearest expected note. Timing
+  windows (Claude's call, tuned in testing, wider at slower tempos):
+  **on time** within ±⅛ beat, **a bit early/late** within ±¼ beat, beyond
+  that a miss.
+- Afterwards the staff shows each note marked on time / early / late, so he
+  can see where he rushed.
+- On-screen keyboard In time works the same, from taps.
 
 ### Songs
 
 - Stored in a plain JS data file, one entry per tune: title, composer or
-  "traditional", key, time signature, tempo, level, hand, and notes as
-  `[pitch, beats]` pairs (the format the Playground's `bellSongs` already
-  uses), with rests as `["r", beats]`.
+  "traditional", key, time signature, tempo, level, and one or two lines
+  (`rh`, optional `lh`), each a list of `[pitch, beats]` pairs (the format the
+  Playground's `bellSongs` already uses), with rests as `["r", beats]`. A
+  two-hand step can be a chord: `[["C3","G3"], beats]`.
 - **Starter shelf, about 12 tunes, easy to harder:** Hot Cross Buns, Mary Had
   a Little Lamb, Twinkle Twinkle, Ode to Joy, Jingle Bells, Frère Jacques,
   Yankee Doodle, Can-can, Brahms' Lullaby, In the Hall of the Mountain King,
   William Tell finale, Für Elise (opening). All public-domain melodies;
-  arrangements written for the app.
+  arrangements written for the app. About a third get simple left-hand
+  parts (single bass notes or open fifths), unlocked after the right-hand
+  version.
 - **Unlocks:** the first four are open; each tune finished with at least one
   star opens the next.
 
@@ -204,16 +268,18 @@ private browsing still works (just without saving).
 3. Song shelf and Watch mode, with the staff and the keys lighting up.
 4. Your turn: on screen, then with the mic.
 5. Stars, unlocks and the celebration; the tuning check.
-6. Playground tile, offline support, credits.
+6. In time (rhythm scoring).
+7. Two hands: grand staff, hands separately, then hands together.
+8. Playground tile, offline support, credits.
 
-Second version: In time mode (rhythm), left-hand tunes, more songs.
+Later: more songs, a home-only "add your own tune".
 
 ## Left to the builder
 
 - Colours, type and exact layout, within the anti-goals above.
 - Whether pitch detection runs in an AudioWorklet or falls back to a
   ScriptProcessor if the worklet misbehaves on Safari 15.
-- Exact detector thresholds (loudness jump, readings needed), tuned from the
-  mic test.
+- Exact detector thresholds (loudness jump, readings needed, spectrum
+  levels for the two-hand check, timing windows), tuned from the mic test.
 - The arrangements and keys of the starter tunes, within one hand and about a
   1.5-octave range.
