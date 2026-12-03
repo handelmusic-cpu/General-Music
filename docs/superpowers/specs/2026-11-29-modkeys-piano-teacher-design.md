@@ -91,9 +91,11 @@ The owner asked for:
 
 ## Approaches considered
 
-**A. A new lightweight app beside mõdScore and mõdRïff — chosen.** It lives at
-`apps/modkeys/` in the Music Playground repo, as plain JavaScript like the
-rest of the suite. It copies the Salamander samples, Tone.js and VexFlow from
+**A. A new lightweight app beside mõdScore and mõdRïff — chosen.** It lives on
+modriff.com with the other web apps, at `/piano/` (the `modriff-site` repo),
+as plain JavaScript like the rest of the suite. (First drafted for
+`apps/modkeys/` in the Music Playground repo; the owner moved it to
+modriff.com/piano on 2026-12-03, and the piano check is already there.) It copies the Salamander samples, Tone.js and VexFlow from
 mõdScore, and has its own small note detector and song files. It is fast on the
 old iPad, simple to change, and shares the suite's sound and look. The cost is
 some duplicated library files.
